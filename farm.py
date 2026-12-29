@@ -25,7 +25,7 @@ def run():
 
             page = context.new_page()
             print(f"กำลังเปิดเกม: {GAME_URL}")
-            page.goto(GAME_URL, wait_until="load", timeout=120)
+            page.goto(GAME_URL, wait_until="load", timeout=120000)
 
             # รอให้เกมโหลดเสร็จ 5 วินาที แล้วถ่ายรูปตอนเข้า
             time.sleep(5)
