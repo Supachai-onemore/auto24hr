@@ -10,7 +10,6 @@ jobs:
   farm:
     runs-on: ubuntu-latest
     timeout-minutes: 340
-    # ย้าย concurrency เข้ามาไว้ข้างใน job เพื่อให้รู้จัก matrix.account
     concurrency:
       group: onemorefloorplay-farm-${{ matrix.account }}
       cancel-in-progress: false
@@ -20,8 +19,10 @@ jobs:
         include:
           - account: acc1
             secret_name: GAME_STORAGE_STATE
+            tg_token_name: TG_BOT_TOKEN
           - account: acc2
             secret_name: GAME_STORAGE_STATE_2
+            tg_token_name: TG_BOT_TOKEN_2
 
     steps:
       - name: Checkout repository
@@ -34,13 +35,17 @@ jobs:
 
       - name: Install Playwright & Chromium
         run: |
-          pip install playwright
+          pip install playwright requests
           playwright install chromium
 
       - name: Run Farm Script
         env:
           GAME_STORAGE_STATE: ${{ secrets[matrix.secret_name] }}
+          TG_BOT_TOKEN: ${{ secrets[matrix.tg_token_name] }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          ACCOUNT: ${{ matrix.account }}
           STAY_SECONDS: '18000'
+          SHOT_EVERY: '1800'
         run: python farm.py
 
       - name: Upload Screenshots Only
@@ -48,7 +53,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: game-screenshots-${{ matrix.account }}
-          path: |
-            start.png
-            end.png
+          path: screenshots/
           retention-days: 3
